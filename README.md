@@ -1,55 +1,54 @@
 # starter-kit
-Заготовка для написания ботов CodinGame.com
+Starter kit for writing bots for CodinGame.com
 
-### Инструкция по использованию
+### Usage Instructions
 
-1. Сделайте копию репозитория для конкретной игры.
-2. Пишите код в проекте bot. 
-3. Начните с того, что скопируйте код ввода из шаблона codingame в StateReader: 
-	инициализационный ввод в ReadStateInit, а ввод для каждого раунда в ReadState.
-4. Опишите команды бота в файле BotCommands.cs
-5. Напишите алгоритм в Solver.cs
-6. builder сделайте стартовым проектом, при каждом запуске он собирает все файлы bot и lib в один файл и копирует его содержимое в буфер обмена.
-7. Тесты запускайте в проекте tests. На каждом раунде ваш бот будет писать на StdErr введённое состояние в компактном виде, удобном для того, 
-чтобы скопировать его и перенести в тесты.
-8. Обобщённые алгоритмы ищите в lib.
-9. После окончания соревнования, все новое полезное обобщённое, что можно было бы поместить в lib, оформите в виде pull request к этому репозиторию. 
-Не присылайте реализацию обобщённых алгоритмов поиска, только вспомогательные примитивы, которые могут оказаться полезными в будущем.
+1. Create a copy of this repository for a specific game.
+2. Write your code in the bot project.
+3. Start by copying the input parsing code from the CodinGame template into StateReader: 
+	initial state input goes into ReadStateInit, and round-by-round input goes into ReadState.
+4. Describe bot commands in BotCommands.cs
+5. Write the algorithm in Solver.cs
+6. Make builder the startup project. It assembles all bot and lib files into a single file and copies its contents to the clipboard on each run.
+7. Run tests in the tests project. Each round, your bot will write the input state to StdErr in a compact format that you can copy and transfer to tests.
+8. Look for generic algorithms in lib.
+9. After the contest ends, format any new generic utilities that could be added to lib as a pull request to this repository. 
+Don't submit implementations of generic search algorithms, only helper primitives that might be useful in the future.
 
 
-## Что тут есть?
+## What's Here?
 
-###  Общая архитектура решения
+###  General Solution Architecture
 
-1. ISolver — общая абстркция для алгоритмов поиска. 
-2. State — состояние игры, StateInit — часть состояния, которое неизменно и вводится перед началом игры.
-3. StateReader — чтение State и StateInit.
-4. App — точка входа. Создает Solver, организует ввод и вывод.
+1. ISolver — general abstraction for search algorithms.
+2. State — game state, StateInit — the immutable part of the state that's provided before the game starts.
+3. StateReader — reads State and StateInit.
+4. App — entry point. Creates the Solver, manages input and output.
 
 ### ISolver
 
-Абстракция позволяет комбинировать разные солверы друг с другом. Некоторым солверам нужен другой солвер, для работы.
-Можно делать солверы обёртки. Например, вот так можно добавить логгирование 10 лучших найденных решений к любому солверу:
+The abstraction allows you to combine different solvers with each other. Some solvers need another solver to work.
+You can create wrapper solvers. For example, this is how you can add logging of the 10 best solutions found to any solver:
 
 `var solver = new MyCustomSolver(new SomeOtherSolver(...), ...).WithLogging(bestSolutionsCountToLog: 10);`
 
-Многие фичи лучше добавлять не в конкретный солвер, а делать оберткой, которую можно будет применить к любым солверам в будущем.
+It's better to add many features not to a specific solver, but as a wrapper that can be applied to any solvers in the future.
 
-В проекте реализованы несколько базовых классов для алгоритмов: жадного алгоритма, случайного поиска и поиска восхождением.
+The project implements several base classes for algorithms: greedy algorithm, random search, and hill climbing.
 
-ISolver возвращает решения. У каждого решения есть отладочная информация, как правило помогающая в отладке:
+ISolver returns solutions. Each solution has debug information that typically helps with debugging:
 
-1. Время и номер итерации, на которой было найдено решение.
-2. Количество улучшений найденного решения (не для всех алгоритмов поиска имеет смысл, но для HillClimbing и MonteCarlo —— имеет)
-3. Имя солвера (ISolver.ShortName), который нашел решение (удобно, когда вы начинаете комбинировать солверы)
+1. The time and iteration number on which the solution was found.
+2. The number of improvements made to the found solution (not meaningful for all search algorithms, but it is for HillClimbing and MonteCarlo)
+3. The name of the solver (ISolver.ShortName) that found the solution (useful when you start combining solvers)
 
-Кроме того, уже реализованные солверы собирают статистику в течение всей игры про свою работу и на ToString возвращают строковое представление этой статистики.
+Additionally, already-implemented solvers collect statistics throughout the game about their work and return a string representation of this statistics in ToString.
 
-### Базовый record для команд бота
+### Base Record for Bot Commands
 
-В разных контестах CG команды, которые вы отдаёте боту устроены однообразно. 
-Поэтому есть общий класс BotCommand для всех команд, который за вас реализует форматирование команды в строку.
-Вам остается только определить класс команды с публичными полями или свойствами вот так:
+In different CG contests, the commands you give the bot follow the same pattern.
+Therefore, there is a common BotCommand class for all commands that implements command formatting to a string for you.
+You only need to define your command class with public fields or properties like this:
 
 ```
     // MOVE X Y
@@ -65,27 +64,27 @@ ISolver возвращает решения. У каждого решения е
 
 ### StatValue
 
-Регистрируйте в объекте StatValue наблюдаемые значения случайной величины, а он посчитает матожидание, стандартное отклонение, доверительный интервал для матожидания и т.п.
+Register observed values of a random variable in a StatValue object, and it will calculate the expected value, standard deviation, confidence interval for the expected value, etc.
 
-### Вектор
+### Vector
 
-Для того, чтобы код, активно манипулирующий векторами не был громоздким, класс вектора называется супер-кратко: V.
-В нем реализованы все операции, над целочисленными двумерными векторами, которые обычно нужны.
+To keep code that heavily manipulates vectors from being cumbersome, the vector class is super-short: V.
+It implements all standard operations on 2D integer vectors.
 
-Из необычного — рассчет времени до столкновения с другим объектом, к которому мы движемся со скоростью speed: `double GetCollisionTime(V speed, V obstacle, double radius)`
+One unusual feature is calculating the time to collision with another object towards which we're moving with a given speed: `double GetCollisionTime(V speed, V obstacle, double radius)`
 
-Иногда нужен нецелочисленный вектор. Для этого есть аналогичный класс VD.
+Sometimes you need a non-integer vector. For this, there's an analogous VD class.
 
-### Extension-методы
+### Extension Methods
 
-Много мелочей пригождаются постоянно во многих играх. Они собраны в файле Extensions.cs и оформлены методами расширения.
+Many small utilities come in handy constantly in many games. They are collected in the Extensions.cs file and implemented as extension methods.
 
 ### MaxHeap
 
-Бинарная куча. Её нет в net5, но нужна в некоторых алгоритмах. Вероятно, станет не нужна, когда CodingGame перейдет на net6 с его PriorityQueue.
+Binary heap. It's not in net5, but is needed in some algorithms. It will probably become unnecessary when CodingGame upgrades to net6 with its PriorityQueue.
 
-## Что из этого часто пригождается?
+## What Do You Use Often?
 
-1. Архитектура: App + State + StateReader + Countdown + Solver + BotCommand — получается использовать всегда.
-2. Часто пригождаются StatValue, V, VD, некоторые Extension-методы.
-3. ISolver и его готовые реализации — получается применять далеко не в каждом контесте. Но когда они подходят, сразу получаешь кучу отладочной информации из коробки.
+1. Architecture: App + State + StateReader + Countdown + Solver + BotCommand — you always end up using these.
+2. StatValue, V, VD, and some extension methods are often useful.
+3. ISolver and its ready-made implementations — applicable in not every contest. But when they fit, you immediately get a lot of debug information out of the box.
