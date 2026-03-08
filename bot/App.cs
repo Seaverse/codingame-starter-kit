@@ -13,10 +13,14 @@ public static class App
         while (true)
         {
             var state = reader.ReadState(init);
-            var timer = new Countdown(first ? 500 : 50); //TODO fix timeouts
+            var timer = new Countdown(first ? 1000 : 50); //TODO fix timeouts
             reader.FlushToStdErr();
-            var command = solver.GetCommand(state, timer);
-            Console.WriteLine(command);
+            var solutions = solver.GetSolutions(state, timer);
+            var bestSolution = solutions.Last();
+            foreach (var agentCommand in bestSolution.Move)
+            {
+                Console.WriteLine($"{agentCommand.AgentId};{agentCommand.Command}");
+            }
             Console.Error.WriteLine(timer);
             first = false;
         }
