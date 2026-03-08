@@ -26,14 +26,29 @@ Vous devez envoyer exactement 1 ligne par agent de votre équipe.
 
 Les données de la grille et des agents sont fournies à votre programme via l'entrée standard. Plus de détails dans la section Protocole de jeu.
 
+## Objectif 2 : l'action SHOOT
+
+Vos agents peuvent se déplacer ! Dans cette nouvelle ligue, des agents ennemis sont entrés sur le terrain !
+
+Heureusement, vos agents peuvent aussi effectuer l'action SHOOT.
+
+Dans ce jeu, les agents peuvent se tirer dessus avec des pistolets à eau. Tirer sur un agent augmentera son wetness. Si le wetness (trempage) d'un agent atteint 100 ou plus, il est retiré de la partie.
+
+La quantité de wetness ajoutée à un agent lorsqu'il se fait tirer dessus est égale au soakingPower du tireur. Ceci peut aussi être appelé les dégâts.
+
+Cependant, cette quantité sera divisée par deux si la distance de Manhattan entre les deux agents est supérieure à l'optimalRange du tireur. Le tir échouera si la distance est supérieure à deux fois l'optimalRange, auquel cas aucun dégât n'est infligé.
+
+Les agents ennemis seront présents dans la liste des agents dans l'entrée standard. Vous pouvez les identifier grâce à la variable player. Vous avez également accès a leur agentId et leur wetness. Les agents dont la variable player vaut myId sont les vôtres.
+
+L'action SHOOT id indique à un agent de tirer sur l'agent ayant l'id indiqué. Chaque agent peut effectuer une action SHOOT par tour.
+
 ## Conditions de victoire
 
-Dans cette ligue, vous avez deux agents sur une petite grille.
-Votre objectif est de déplacer l'un de vos agents vers les coordonnées (6,1), et l'autre vers (6,3).
+Dans cette ligue, vous avez deux agents sur une petite grille. Votre objectif est de tirer chaque tour sur l'agent ennemi ayant le plus de trempage avec chacun de vos agents.
 
 ## Conditions de défaite
 
-- 20 tours se sont écoulés.
+- Un ou plusieurs de vos agents ne tire pas sur l'adversaire le plus trempé.
 - Votre programme ne fournit pas de commande dans le temps imparti ou l'une des commandes est invalide.
 
 ## 🐞 Conseils de débogage

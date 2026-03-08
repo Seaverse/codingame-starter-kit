@@ -6,9 +6,9 @@ public static class App
     private static void Main(string[] args)
     {
         var reader = new ConsoleReader();
-        var solver = new Solver();
         var init = reader.ReadInit();
         reader.FlushToStdErr();
+        var solver = new Solver(init);
         var first = true;
         while (true)
         {
