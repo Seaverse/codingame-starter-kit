@@ -42,13 +42,63 @@ Les agents ennemis seront présents dans la liste des agents dans l'entrée stan
 
 L'action SHOOT id indique à un agent de tirer sur l'agent ayant l'id indiqué. Chaque agent peut effectuer une action SHOOT par tour.
 
+## Objectif 3 : Se mettre à couvert
+
+Vos agents peuvent tirer sur les agents ennemis ! Dans cette nouvelle ligue, vous devrez gérer la couverture.
+
+### 🛡️ Couverture
+
+Chaque case de la grille est transmise à votre programme via l'entrée standard. Pour chaque colonne de chaque ligne, un tileType vous est donné. Il peut désormais avoir l'une des trois valeurs possibles :
+
+- **0** : une case vide
+- **1** : une case contenant une couverture basse
+- **2** : une case contenant une couverture haute
+
+Les cases avec une couverture sont infranchissables, et les agents contournent automatiquement ces cases lors d'une action MOVE.
+
+Un agent qui bénéficie d'une couverture obtient une réduction des dégâts contre les tirs ennemis :
+- **Couverture basse** : 50% de protection (dégâts divisés par 2)
+- **Couverture haute** : 75% de protection (dégâts divisés par 4)
+
+Par exemple, un agent à portée optimale et avec une puissance de trempage de 24 n'infligera que 6 de trempage à un ennemi derrière une couverture haute (24 × 0.25 = 6).
+
+**Règles d'application de la couverture :**
+- L'agent doit être orthogonalement adjacent à la couverture
+- Le tir ennemi doit venir du côté opposé à la case de couverture
+- La couverture est ignorée si les deux agents sont adjacents à la même couverture
+- Dans le cas où plusieurs couvertures peuvent s'appliquer, seule la couverture la plus haute compte
+
+### 🏃 Run & Gun
+
+À partir de cette ligue, vos agents peuvent effectuer à la fois une action MOVE et une action SHOOT lors du même tour. Séparez les deux actions par un point-virgule et l'agent assigné effectuera d'abord l'action MOVE puis tentera immédiatement de SHOOT depuis sa nouvelle position.
+
+Exemple : `1; MOVE 6 3; SHOOT 4`
+
+Cela indique à l'agent 1 de se déplacer vers (6, 3) puis de tirer sur l'agent 4 depuis sa nouvelle position.
+
+Dans cette ligue, vous aurez des agents de chaque côté de l'écran. Ils sont tous confrontés à deux agents ennemis à portée. Ils se trouvent également à 1 action MOVE de cases avec couverture. Pour battre cette ligue, vous devez déplacer vos deux agents derrière la couverture la plus haute disponible et leur faire tirer sur les ennemis à portée derrière la couverture la plus basse.
+
+## Objectif 4 : Lancer des bombes à eau
+
+Vos agents peuvent désormais courir et tirer derrière une couverture ! Dans cette nouvelle ligue, lancez des bombes à eau sur les ennemis pour infliger un énorme trempage quel que soit le type de couverture.
+
+Les agents commenceront parfois la partie avec un certain nombre de bombes à eau. Le nombre actuel de bombes à eau pour chaque agent est indiqué à chaque tour dans l'entrée standard avec la variable splashBombs.
+
+Lancer une bombe à eau est une action de combat. Cela signifie que cette action peut être utilisée après une action MOVE, tout comme l'action SHOOT.
+
+Un agent utilisant l'action THROW x y va tenter de lancer une bombe à eau sur la position x, y. Les bombes à eau ne peuvent être lancées qu'à une distance maximale de 4 cases depuis l'agent. Elles infligent 30 de wetness à la case où elles atterrissent, ainsi que 30 de wetness à toutes les cases adjacentes (orthogonalement et diagonalement).
+
+### Conditions de victoire
+
+Dans cette ligue, il y a quatre groupes d'agents retranchés, dont l'un comprend un de vos propres agents. Vous devez éliminer les trois groupes composés uniquement d'agents ennemis avec votre réserve limitée de bombes à eau. Le tir est désactivé.
+
 ## Conditions de victoire
 
-Dans cette ligue, vous avez deux agents sur une petite grille. Votre objectif est de tirer chaque tour sur l'agent ennemi ayant le plus de trempage avec chacun de vos agents.
+Dans cette ligue, vous aurez exactement 1 tour pour mettre à couvert vos deux agents, en les déplaçant vers les cases adjacentes avec la meilleure couverture. Puis tirez sur l'un des deux ennemis d'en face, celui qui est le moins protégé par une couverture.
 
 ## Conditions de défaite
 
-- Un ou plusieurs de vos agents ne tire pas sur l'adversaire le plus trempé.
+- L'un de vos agents se déplace vers la mauvaise position ou ne tire pas sur la bonne cible.
 - Votre programme ne fournit pas de commande dans le temps imparti ou l'une des commandes est invalide.
 
 ## 🐞 Conseils de débogage

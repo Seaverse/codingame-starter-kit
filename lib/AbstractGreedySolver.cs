@@ -30,7 +30,7 @@ public abstract class AbstractGreedySolver<TGameState, TMove> : ISolver<TGameSta
     private SingleMoveSolution<TMove> CreateGreedySolution(TGameState problem, TMove move, Countdown countdown)
     {
         var clone = ApplyMove(problem, move);
-        var score = -estimator.GetScore(clone);
+        var score = estimator.GetScore(clone);
         return new SingleMoveSolution<TMove>(move, score)
         {
             DebugInfo = new SolutionDebugInfo(countdown, 0, 0, ShortName)

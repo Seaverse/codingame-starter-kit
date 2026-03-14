@@ -19,7 +19,7 @@ public static class App
             var bestSolution = solutions.Last();
             foreach (var agentCommand in bestSolution.Move)
             {
-                Console.WriteLine($"{agentCommand.AgentId};{agentCommand.Command}");
+                Console.WriteLine(agentCommand);
             }
             Console.Error.WriteLine(timer);
             first = false;

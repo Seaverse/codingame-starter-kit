@@ -1,9 +1,25 @@
 ﻿namespace bot;
 
 /// <summary>
-/// Pairs an agent with a command to be executed
+/// Pairs an agent with one or more commands to be executed.
+/// Multiple commands are executed in order (e.g., MOVE then SHOOT).
 /// </summary>
-public record AgentCommand(int AgentId, BotCommand Command);
+public record AgentCommand(int AgentId, params BotCommand[] Commands)
+{
+    /// <summary>
+    /// Helper property to get the first command (for backward compatibility).
+    /// </summary>
+    public BotCommand Command => Commands.FirstOrDefault();
+
+    /// <summary>
+    /// Format commands for output: agentId;command1;command2;...
+    /// </summary>
+    public override string ToString()
+    {
+        var commandStrings = Commands.Select(c => c.ToString());
+        return $"{AgentId};{string.Join(";", commandStrings)}";
+    }
+}
 
 /// <summary>
 /// Move an agent to the specified coordinates

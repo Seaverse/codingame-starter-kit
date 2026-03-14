@@ -1,43 +1,47 @@
 namespace bot;
 
 /// <summary>
-/// Estimates the quality of a game state by calculating how well we're targeting the wettest enemies.
-/// Lower score is better (we want to maximize enemy wetness / damage dealt).
+/// Estimates the quality of a game state.
+/// Higher score is better: no enemies = max score, wetter enemies = higher score.
+/// Tiebreakers: prefer spread fire and wetting enemies close to our agents.
 /// </summary>
 public class StateEstimator : IEstimator<State>
 {
     public double GetScore(State state)
     {
         if (state.MyAgents.Count == 0)
-            return double.MaxValue;
+            return 0;
 
-        // Get all enemies
         var enemies = state.AllAgents
             .Where(a => state.MyAgents.All(y => y.AgentId != a.AgentId))
             .ToList();
 
         if (!enemies.Any())
-            return 0; // No enemies, perfect state
+            return double.MaxValue; // No enemies = perfect state
 
-        // Score based on how much damage we can deal to the wettest enemies
-        double score = 0;
+        // Primary: maximize enemy wetness, minimize my wetness
+        var totalEnemyWetness = enemies.Sum(e => (double)e.Wetness);
+        var totalMyWetness = state.MyAgents.Sum(a => (double)a.Wetness);
+        var score = totalEnemyWetness - totalMyWetness;
 
+        // Tiebreaker 1: prefer spreading damage across more enemies
+        var wetEnemyCount = enemies.Count(e => e.Wetness > 0);
+        score += wetEnemyCount * 0.01;
+
+        // Tiebreaker 2: prefer wetting enemies that are close to our agents
         foreach (var myAgent in state.MyAgents)
         {
-            // Find the wettest enemy
-            var wettestEnemy = enemies.OrderByDescending(e => e.Wetness).FirstOrDefault();
+            var closestWetEnemy = enemies
+                .Where(e => e.Wetness > 0)
+                .OrderBy(e => ManhattanDistance(myAgent.X, myAgent.Y, e.X, e.Y))
+                .FirstOrDefault();
 
-            if (wettestEnemy != null)
+            if (closestWetEnemy != null)
             {
-                // Closer distance to wettest enemy is better (lower score)
-                var distance = ManhattanDistance(myAgent.X, myAgent.Y, wettestEnemy.X, wettestEnemy.Y);
-                score += distance;
+                var dist = ManhattanDistance(myAgent.X, myAgent.Y, closestWetEnemy.X, closestWetEnemy.Y);
+                score += closestWetEnemy.Wetness * 0.001 / (1 + dist);
             }
         }
-
-        // Also penalize based on total enemy health (wetness inversely proportional to danger)
-        var totalEnemyWetness = enemies.Sum(e => e.Wetness);
-        score -= totalEnemyWetness * 0.01; // Small penalty for enemies not being damaged enough
 
         return score;
     }
@@ -47,5 +51,5 @@ public class StateEstimator : IEstimator<State>
         return Math.Abs(x1 - x2) + Math.Abs(y1 - y2);
     }
 
-    public override string ToString() => "StateEstimator (shoot wettest enemies)";
+    public override string ToString() => "StateEstimator (maximize enemy wetness)";
 }
